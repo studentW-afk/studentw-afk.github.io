@@ -1,0 +1,21 @@
+/* Finite teaching models; independent of DOM and rendering. */
+(function(root){'use strict';
+const W=['000','011','122'];const V=['v','a','b','c','d','e','f','g','h'];
+const F0=[['a','c','g'],['b','d','h']],G0=[['a','b','e'],['c','d','f']];
+const intersect=(a,b)=>a.filter(x=>b.includes(x));const key=a=>[...a].sort().join(',');
+const combinations=(a,k)=>k===0?[[]]:a.flatMap((x,i)=>combinations(a.slice(i+1),k-1).map(r=>[x,...r]));
+const sunflower=sets=>sets.length===3&&new Set([key(intersect(sets[0],sets[1])),key(intersect(sets[0],sets[2])),key(intersect(sets[1],sets[2]))]).size===1;
+const admissible=a=>new Set(a).size===1||new Set(a).size===a.length;
+const wordSunflower=a=>new Set(a).size===a.length&&[...a[0]].every((_,j)=>admissible(a.map(s=>s[j])));
+const puncture=j=>W.map(w=>[...w].filter((_,i)=>i!==j).join(''));
+const lotteries={A:[['a'],['b']],B:[['r','a'],['r','b'],['s','c'],['s','d']]};
+const marginals=law=>Object.fromEntries([...new Set(law.flat())].map(x=>[x,law.filter(s=>s.includes(x)).length/law.length]));
+const expectation=law=>Object.values(marginals(law)).reduce((a,b)=>a+b*b,0);
+const tuples=W.flatMap(a=>W.flatMap(b=>W.map(c=>[a,b,c])));
+const passes=(a,cols)=>cols.every(j=>admissible(a.map(w=>w[j])));
+const central=blocks=>blocks[0].flatMap(a=>blocks[1].map(b=>['v',a,b]));
+const F=[...central(G0),...F0],G=[...central(F0),...G0];const cover=(set,family)=>family.every(a=>intersect(set,a).length>0);
+const triples=combinations(['1','2','3','4','5','6'],3);
+const witness=family=>combinations(family,3).find(sunflower)||null;
+const M={W,V,F0,G0,F,G,intersect,key,combinations,sunflower,admissible,wordSunflower,puncture,lotteries,marginals,expectation,tuples,passes,cover,triples,witness};if(typeof module!=='undefined')module.exports=M;else root.StudentWPlay=M;
+})(typeof window==='undefined'?globalThis:window);
